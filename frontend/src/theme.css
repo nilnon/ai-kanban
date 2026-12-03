@@ -1,0 +1,40 @@
+:root {
+  color-scheme: light;
+  --app-background: #fff;
+  --surface-primary: #fff;
+  --surface-secondary: #f6f5f3;
+  --text-primary: #302e2a;
+  --text-secondary: #625e57;
+  --text-muted: #767168;
+  --border-subtle: #e5e1db;
+  --border-strong: #d2cbc2;
+  --accent-primary: #b85b42;
+  --market-up: #c54945;
+  --market-down: #278057;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+:root.dark {
+  color-scheme: dark;
+  --app-background: #151719;
+  --surface-primary: #1c1f22;
+  --surface-secondary: #25292d;
+  --text-primary: #edf0f2;
+  --text-secondary: #c4c9ce;
+  --text-muted: #9da5ad;
+  --border-subtle: #373d43;
+  --border-strong: #505a64;
+  --accent-primary: #d8795e;
+  --market-up: #f07575;
+  --market-down: #5cbf91;
+}
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; min-width: 320px; min-height: 100%; background: var(--app-background); }
+button, input, select { font: inherit; }
+button:disabled, input:disabled, select:disabled { opacity: .5; cursor: default; }
+input, select { accent-color: var(--accent-primary); }
+::selection { background: color-mix(in srgb, var(--accent-primary) 25%, transparent); }
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.data-dashboard-source-section { display: flex; align-items: center; gap: 4px; }
+.data-dashboard-source-section .data-dashboard-source-entry { flex: 1; }
