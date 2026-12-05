@@ -10,7 +10,7 @@ test('数据准备完成后可绑定数据集并保存看板，同时保留所�
     { name: 'close', type: 'double', nullable: true },
     { name: 'symbol', type: 'string', nullable: true },
   ];
-  const existingDataset = { id: 'existing-dataset', name: '已有行情', source_id: 'warehouse', source_name: '本地行情库', source_kind: 'local', schema_name: 'ods', table_name: 'existing_daily', fields: [{ name: 'close', label: '收盘', type: 'double', semantic_type: 'metric', aggregation: 'avg', format: 'number', filterable: false }] };
+  const existingDataset = { id: 'existing-dataset', name: '已有数据', source_id: 'demo-source', source_name: '本地数据源', source_kind: 'local', schema_name: 'main', table_name: 'existing_daily', fields: [{ name: 'close', label: '收盘', type: 'double', semantic_type: 'metric', aggregation: 'avg', format: 'number', filterable: false }] };
   const datasetList: unknown[] = [existingDataset];
 
   await page.route('**/api/bi/**', async (route) => {
@@ -20,17 +20,17 @@ test('数据准备完成后可绑定数据集并保存看板，同时保留所�
     const respond = (data: unknown) => route.fulfill({ json: { ok: true, data } });
 
     if (path === '/sources' && request.method() === 'GET') {
-      return respond([{ id: 'warehouse', name: '本地行情库', kind: 'local', status: 'ready' }]);
+      return respond([{ id: 'demo-source', name: '本地数据源', kind: 'local', status: 'ready' }]);
     }
     if (request.method() === 'GET' && (path === '/dashboards' || path === '/datasets' || path === '/dashboard-folders')) {
       return respond(path === '/dashboard-folders' ? ['市场总览'] : path === '/dashboards' ? [dashboard, { ...dashboard, id: 'other-board', name: '已有看板', dataset_id: existingDataset.id }] : datasetList);
     }
-    if (path === '/sources/warehouse/schemas') return respond(['ods']);
-    if (path === '/sources/warehouse/tables') {
-      return respond([{ schema: 'ods', name: 'klines_day_stock', display_name: '日线股票', kind: 'parquet' }]);
+    if (path === '/sources/demo-source/schemas') return respond(['main']);
+    if (path === '/sources/demo-source/tables') {
+      return respond([{ schema: 'main', name: 'klines_day_stock', display_name: '业务明细', kind: 'parquet' }]);
     }
-    if (path === '/sources/warehouse/tables/klines_day_stock/schema') return respond(columns);
-    if (path === '/sources/warehouse/tables/klines_day_stock/preview') {
+    if (path === '/sources/demo-source/tables/klines_day_stock/schema') return respond(columns);
+    if (path === '/sources/demo-source/tables/klines_day_stock/preview') {
       return respond({ columns, data: [{ date: '2026-11-20', close: 100, symbol: '000001' }], meta: { rows: 1, limit: 30 } });
     }
     if (path === '/datasets/preview' && request.method() === 'POST') {
@@ -46,7 +46,7 @@ test('数据准备完成后可绑定数据集并保存看板，同时保留所�
     if (path === '/datasets' && request.method() === 'POST') {
       const payload = request.postDataJSON() as { schema: string | null; fields: Array<{ name: string; label: string; type: string; semantic_type: 'time' | 'dimension' | 'metric'; aggregation: 'sum' | null; format: 'number' | 'date' | 'text'; filterable: boolean }> };
       datasetSchemas.push(payload.schema);
-      const created = { id: 'dataset-test', name: '日线股票', source_id: 'warehouse', source_name: '本地行情库', source_kind: 'local', schema_name: payload.schema, table_name: 'klines_day_stock', fields: payload.fields };
+      const created = { id: 'dataset-test', name: '业务明细', source_id: 'demo-source', source_name: '本地数据源', source_kind: 'local', schema_name: payload.schema, table_name: 'klines_day_stock', fields: payload.fields };
       datasetList.push(created);
       return respond(created);
     }
@@ -71,10 +71,10 @@ test('数据准备完成后可绑定数据集并保存看板，同时保留所�
   await page.locator('.data-dashboard-filter-actions').getByRole('button', { name: '取消' }).click();
   await page.getByRole('button', { name: '数据准备' }).click();
   await expect(page.getByRole('navigation', { name: '配置步骤' })).toHaveCount(0);
-  const existingRow = page.getByRole('table', { name: '已有数据集' }).getByRole('row').filter({ hasText: '已有行情' });
-  await expect(existingRow).toContainText('ods.existing_daily');
+  const existingRow = page.getByRole('table', { name: '已有数据集' }).getByRole('row').filter({ hasText: '已有数据' });
+  await expect(existingRow).toContainText('main.existing_daily');
   await expect(existingRow).toContainText('市场总览 / 已有看板');
-  await page.getByRole('button', { name: '查看已有行情' }).click();
+  await page.getByRole('button', { name: '查看已有数据' }).click();
   await expect(page.getByText('88.5', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '新建数据集' }).click();
   await expect(page.getByRole('navigation', { name: '配置步骤' })).toBeVisible();
@@ -82,15 +82,15 @@ test('数据准备完成后可绑定数据集并保存看板，同时保留所�
   await expect(existingRow).toBeVisible();
   await expect(page.getByRole('navigation', { name: '配置步骤' })).toHaveCount(0);
   await page.getByRole('button', { name: '新建数据集' }).click();
-  await page.getByRole('button', { name: /本地行情库/ }).click();
-  await page.getByRole('option', { name: /日线股票/ }).click();
+  await page.getByRole('button', { name: /本地数据源/ }).click();
+  await page.getByRole('option', { name: /业务明细/ }).click();
 
   await page.getByRole('button', { name: '预览数据' }).click();
   await expect(page.getByText('2026-11-20')).toBeVisible();
   await expect(page.getByRole('table', { name: '数据表预览' })).toContainText('000001');
   await page.getByRole('button', { name: '保存数据集' }).click();
 
-  expect(datasetSchemas).toEqual(['ods', 'ods']);
+  expect(datasetSchemas).toEqual(['main', 'main']);
   await expect(page.getByRole('dialog', { name: '数据准备' })).toBeHidden();
   await expect(page.getByRole('dialog', { name: '看板设置' })).toBeVisible();
   await expect(page.locator('.data-dashboard-filter-actions').getByRole('button', { name: '取消' })).toBeVisible();
@@ -140,7 +140,7 @@ test('数据准备完成后可绑定数据集并保存看板，同时保留所�
   await expect(page.getByText('100', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: '编辑', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '数据准备' }).click();
-  await expect(page.getByRole('table', { name: '已有数据集' }).getByRole('row').filter({ hasText: '日线股票' })).toContainText('市场总览 / 我的看板');
+  await expect(page.getByRole('table', { name: '已有数据集' }).getByRole('row').filter({ hasText: '业务明细' })).toContainText('市场总览 / 我的看板');
   await page.getByRole('searchbox', { name: '搜索数据集' }).fill('不存在');
   await expect(page.getByText('无匹配数据集')).toBeVisible();
 });

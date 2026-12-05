@@ -6,7 +6,7 @@ const columns = [{ name: 'date', type: 'timestamp[ns]', nullable: false }, { nam
 const raw = [{ date: '2026-11-27', close: 12.5, symbol: '000001' }];
 async function setup(page: Page, wide = false) {
   const fields: BiDataset['fields'] = Array.from({ length: wide ? 51 : 3 }, (_, index) => ({ name: wide ? `f${index}` : columns[index].name, label: wide ? `字段${index}` : columns[index].name, type: 'string', semantic_type: 'dimension', format: 'text', filterable: true }));
-  const datasets: BiDataset[] = [{ id: 'existing', name: '已有数据集', source_id: 'warehouse', source_name: '数仓', source_kind: 'local', schema_name: 'ods', table_name: 'prices', fields }];
+  const datasets: BiDataset[] = [{ id: 'existing', name: '已有数据集', source_id: 'demo-source', source_name: '演示数据源', source_kind: 'local', schema_name: 'main', table_name: 'prices', fields }];
   const state = { previewGate: null as Promise<void> | null, saveGate: null as Promise<void> | null, failSave: true, sourceError: '', sourceMalformed: false, definitions: [] as DatasetDefinition[], previewRequests: [] as Record<string, unknown>[], requestedColumns: [] as string[][] };
   await page.route('**/api/bi/**', async (route) => {
     const req = route.request(), path = new URL(req.url()).pathname.replace('/api/bi', '');
@@ -14,13 +14,13 @@ async function setup(page: Page, wide = false) {
     if (path === '/dashboards') return ok([{ id: 'board', name: '测试看板', folder: '研究', dataset_id: null, widgets: [], filters: [] }]);
     if (path === '/dashboard-folders') return ok(['研究']);
     if (path === '/datasets' && req.method() === 'GET') return ok(datasets);
-    if (path === '/sources') return ok([{ id: 'warehouse', name: '数仓', kind: 'local' }]);
-    if (path === '/sources/warehouse/schemas') {
+    if (path === '/sources') return ok([{ id: 'demo-source', name: '演示数据源', kind: 'local' }]);
+    if (path === '/sources/demo-source/schemas') {
       if (state.sourceMalformed) return route.fulfill({ body: '<html>upstream error</html>', contentType: 'text/html' });
       if (state.sourceError) return route.fulfill({ status: 422, json: { detail: [{ loc: ['body', 'schema'], msg: state.sourceError }] } });
-      return ok(['ods']);
+      return ok(['main']);
     }
-    if (path === '/sources/warehouse/tables') return ok([{ schema: 'ods', name: 'prices', display_name: '日线行情', kind: 'table' }]);
+    if (path === '/sources/demo-source/tables') return ok([{ schema: 'main', name: 'prices', display_name: '示例明细', kind: 'table' }]);
     if (path.endsWith('/schema')) return ok(columns);
     if (path.endsWith('/preview') && path.startsWith('/sources/')) {
       if (state.previewGate) await state.previewGate;
@@ -53,8 +53,8 @@ async function setup(page: Page, wide = false) {
 
 async function startDataset(page: Page) {
   await page.getByRole('button', { name: '新建数据集' }).click();
-  await page.getByRole('button', { name: /数仓/ }).click();
-  await page.getByRole('option', { name: /日线行情/ }).click();
+  await page.getByRole('button', { name: /演示数据源/ }).click();
+  await page.getByRole('option', { name: /示例明细/ }).click();
 }
 
 test('字段身份、格式、明细预览和校验失败重试', async ({ page }, testInfo) => {
@@ -78,7 +78,7 @@ test('字段身份、格式、明细预览和校验失败重试', async ({ page 
   await expect(page.getByRole('table', { name: '数据表预览' })).toContainText('000001');
   await expect(page.getByRole('table', { name: '数据表预览' })).toContainText('12.5');
   await expect(page.getByRole('table', { name: '数据表预览' })).not.toContainText('999');
-  expect(state.previewRequests[0]).toMatchObject({ schema: 'ods', dimensions: [], measures: [], limit: 8 });
+  expect(state.previewRequests[0]).toMatchObject({ schema: 'main', dimensions: [], measures: [], limit: 8 });
   await page.getByRole('button', { name: '保存数据集', exact: true }).click();
   await expect(page.getByRole('alert')).toHaveText('fields.0.label：显示名无效');
   await expect(page.getByRole('textbox', { name: 'close显示名' })).toHaveValue('收盘价');
@@ -105,22 +105,22 @@ test('关闭后旧预览不能推进新流程，连接错误与非法响应可�
   await expect(page.getByRole('button', { name: '测试连接并保存' })).toBeDisabled();
   await page.getByRole('button', { name: '已配置连接', exact: true }).click();
   state.sourceError = 'schema 无效';
-  await page.getByRole('button', { name: /数仓/ }).click();
+  await page.getByRole('button', { name: /演示数据源/ }).click();
   await expect(page.getByRole('alert')).toHaveText('schema：schema 无效');
   state.sourceError = ''; state.sourceMalformed = true;
-  await page.getByRole('button', { name: /数仓/ }).click();
+  await page.getByRole('button', { name: /演示数据源/ }).click();
   await expect(page.getByRole('alert')).toHaveText('响应格式错误');
   state.sourceMalformed = false;
-  await page.getByRole('button', { name: /数仓/ }).click();
+  await page.getByRole('button', { name: /演示数据源/ }).click();
   let release = () => {};
   state.previewGate = new Promise<void>((resolve) => { release = resolve; });
-  await page.getByRole('option', { name: /日线行情/ }).click();
+  await page.getByRole('option', { name: /示例明细/ }).click();
   await expect(page.getByRole('button', { name: '返回数据集' })).toBeDisabled();
   await page.getByRole('button', { name: '关闭数据准备' }).click();
   await page.getByRole('button', { name: '数据准备', exact: true }).click();
   await page.getByRole('button', { name: '新建数据集' }).click();
   release();
-  await expect(page.getByRole('button', { name: /数仓/ })).toBeEnabled();
+  await expect(page.getByRole('button', { name: /演示数据源/ })).toBeEnabled();
   await expect(page.getByRole('listbox', { name: '数据表' })).toHaveCount(0);
   await expect(page.getByRole('table', { name: '字段配置' })).toHaveCount(0);
 });

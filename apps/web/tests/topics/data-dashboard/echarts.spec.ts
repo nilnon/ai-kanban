@@ -8,7 +8,7 @@ const fields: BiField[] = [
   { name: 'sector', label: '行业', type: 'string', semantic_type: 'dimension', format: 'text', filterable: true },
   ...['open', 'close', 'low', 'high', 'volume'].map((name): BiField => ({ name, label: name, type: 'double', semantic_type: 'metric', aggregation: 'avg', format: 'number', filterable: true })),
 ];
-const dataset: BiDataset = { id: 'charts', name: '行情数据', source_id: 'warehouse', source_name: '数仓', source_kind: 'local', schema_name: 'ods', table_name: 'prices', fields };
+const dataset: BiDataset = { id: 'charts', name: '业务数据', source_id: 'demo-source', source_name: '演示数据源', source_kind: 'local', schema_name: 'main', table_name: 'prices', fields };
 const rows = Array.from({ length: 6 }, (_, index) => ({ date: `2026-11-${20 + index}`, sector: index % 2 ? '计算机' : '半导体', open: 10 + index, close: 12 + index, low: 8 + index, high: 15 + index, volume: (index + 1) * 100 }));
 const palette = { text: '#202d40', muted: '#62625d', surface: '#ffffff', line: '#e8e2da', colors: ['#b85b42', '#278057', '#6366f1'], up: '#c54945', down: '#278057' };
 const widgetFor = (type: BiWidget['chart_type']): BiWidget => ({ id: `chart-${type}`, type: 'chart', chart_type: type, title: type!, ...createChartFields(type!, dataset) });

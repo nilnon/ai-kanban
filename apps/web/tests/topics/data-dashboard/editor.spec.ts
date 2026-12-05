@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import type { BiDashboard, BiDataset, BiWidget } from '../../../src/services/biService';
 
 const widgets: BiWidget[] = ['A', 'B', 'C'].map((id) => ({ id, title: id, type: 'chart', chart_type: 'line', span: 4, dimensions: ['date'], measures: [{ field: 'value', aggregation: 'avg' }] }));
-const dataset: BiDataset = { id: 'layout-data', name: '行情', source_id: 'warehouse', source_name: '数仓', source_kind: 'local', schema_name: 'ods', table_name: 'prices', fields: [{ name: 'date', label: '日期', type: 'date', semantic_type: 'time', format: 'date', filterable: true }, { name: 'value', label: '数值', type: 'double', semantic_type: 'metric', format: 'number', aggregation: 'avg', filterable: false }] };
+const dataset: BiDataset = { id: 'layout-data', name: '数据', source_id: 'demo-source', source_name: '演示数据源', source_kind: 'local', schema_name: 'main', table_name: 'prices', fields: [{ name: 'date', label: '日期', type: 'date', semantic_type: 'time', format: 'date', filterable: true }, { name: 'value', label: '数值', type: 'double', semantic_type: 'metric', format: 'number', aggregation: 'avg', filterable: false }] };
 
 async function setup(page: Page, initialWidgets = widgets) {
   page.setDefaultTimeout(15000);
