@@ -4,7 +4,7 @@ import path from 'node:path';
 import { mkdirSync } from 'node:fs';
 import type { BiDashboard } from '../src/services/biService';
 
-test('独立服务：本地数据库到图表、筛选、拖拽、保存重载和主题', async ({ page }, testInfo) => {
+test('本地数据库到图表、筛选、拖拽、保存重载和主题', async ({ page }, testInfo) => {
   test.setTimeout(90000);
   const file = testInfo.outputPath('metrics.sqlite3');
   mkdirSync(path.dirname(file), { recursive: true });

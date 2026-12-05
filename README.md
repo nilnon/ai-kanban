@@ -1,6 +1,6 @@
 # AI Kanban
 
-独立的数据看板项目。React / TypeScript / ECharts 前端，Node.js / Fastify 后端，SQLite 保存目录、看板和数据集定义。
+数据看板应用。React / TypeScript / ECharts 前端，Node.js / Fastify 后端，SQLite 保存目录、看板和数据集定义。
 
 包含目录与看板管理、数据准备、18 种图表、组件字段与筛选、拖动排序/缩放、编辑保存/取消及浅深主题。
 
@@ -23,7 +23,7 @@ npm run dev
 
 ## 数据源与存储
 
-支持上传 SQLite（.db/.sqlite/.sqlite3）、DuckDB 文件及远程 PostgreSQL、MySQL。上传后使用独立副本，查询使用只读本地连接；远程密码通过 Fernet 加密保存。
+支持上传 SQLite（.db/.sqlite/.sqlite3）、DuckDB 文件及远程 PostgreSQL、MySQL。上传后保存本地副本，查询使用只读连接；远程密码通过 Fernet 加密保存。
 
 默认存储位置为项目内 `data/bi/`：
 
@@ -67,7 +67,7 @@ npm run build
 npm test
 ```
 
-浏览器测试会启动独立测试 API（8019）和前端（5178），使用 `data/test-artifacts/` 下的隔离数据。运行测试前停止开发服务器。测试产物在 `apps/web/test-results/`。
+浏览器测试会启动测试 API（8019）和前端（5178），使用 `data/test-artifacts/` 下的测试数据。运行测试前停止开发服务器。测试产物在 `apps/web/test-results/`。
 
 ## 生产运行
 

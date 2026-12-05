@@ -96,7 +96,7 @@ test('字段身份、格式、明细预览和校验失败重试', async ({ page 
   expect(state.definitions[1].fields.find((field) => field.name === 'symbol')).toMatchObject({ semantic_type: 'metric', aggregation: 'count', format: 'number' });
 });
 
-test('关闭后旧预览不能推进新流程，连接错误与非法响应可重试', async ({ page }) => {
+test('关闭后预览不会影响新流程，连接错误与非法响应可重试', async ({ page }) => {
   const state = await setup(page);
   await page.getByRole('button', { name: '新建数据集' }).click();
   await page.getByRole('button', { name: '新建连接', exact: true }).click();
