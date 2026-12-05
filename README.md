@@ -37,10 +37,10 @@ npm run dev
 ```text
 apps/web/       React 看板查看器、Studio 和浏览器测试
 apps/api/       Node/Fastify API、数据源和元数据存储
-packages/       schema、renderer、widgets、datasource、agent 边界
+packages/       schema、renderer、widgets、datasource、agent 共享模块
 dashboards/     可被 Agent 和 Git 管理的声明式看板
 tools/          开发、启动和测试工具
-docs/           架构、迁移和验收文档
+docs/           架构文档
 data/           本地运行数据和测试产物（不进 Git）
 ```
 
@@ -77,11 +77,3 @@ npm start
 ```
 
 访问 <http://127.0.0.1:8018>。Node/Fastify 同时提供前端构建产物与 API，生产运行不需要 Vite。
-
-## 结构与提取边界
-
-`apps/web/src/pages/` 为看板及数据准备页面，`apps/web/src/components/data-dashboard/` 为图表、筛选和拖拽组件；`apps/api/bi/` 为 Node 数据源、语义查询和存储。
-
-项目从 QuantClaw 数据看板模块提取，依赖、配置、运行目录与 Git 仓库均独立。原系统的行情仓库、专用 MA250 视图和其他业务页不包含在本项目；原有看板与数据仍在原工程，未自动复制或迁移。后端运行时已彻底切换为 Node.js，仓库不再包含 Python 服务或 Python 依赖。
-
-提取方案与验证结果见 `docs/方案-独立看板提取.md`、`docs/测试报告-独立项目提取.md`。本次未新增 AI 模型调用功能。
