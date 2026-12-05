@@ -3,10 +3,10 @@ node_modules/
 **/__pycache__/
 **/.pytest_cache/
 **/*.pyc
-frontend/dist/
-frontend/test-results/
-frontend/playwright-report/
+apps/web/dist/
+apps/web/test-results/
+apps/web/playwright-report/
 data/
-backend/tests/artifacts/
+data/test-artifacts/
 .env
 *.log

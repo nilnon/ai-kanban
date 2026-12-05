@@ -1,8 +1,11 @@
 import { spawn } from 'node:child_process';
-import { startBackend, root } from './backend.mjs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 
 const windows = process.platform === 'win32';
-const api = startBackend();
+const api = spawn(process.execPath, [path.join(root, 'tools/backend.mjs')], { cwd: root, stdio: 'inherit', windowsHide: true });
 const web = windows
   ? spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', 'npm run dev:frontend'], { cwd: root, stdio: 'inherit', windowsHide: true })
   : spawn('npm', ['run', 'dev:frontend'], { cwd: root, stdio: 'inherit' });

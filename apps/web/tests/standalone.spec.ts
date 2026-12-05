@@ -1,17 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { mkdirSync } from 'node:fs';
 import type { BiDashboard } from '../src/services/biService';
 
 test('独立服务：本地数据库到图表、筛选、拖拽、保存重载和主题', async ({ page }, testInfo) => {
   test.setTimeout(90000);
-  const root = fileURLToPath(new URL('../../', import.meta.url));
-  const python = path.join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
   const file = testInfo.outputPath('metrics.sqlite3');
   mkdirSync(path.dirname(file), { recursive: true });
-  execFileSync(python, ['-c', 'import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute("CREATE TABLE daily_metrics (trade_date TEXT, symbol TEXT, close REAL, volume REAL)"); c.executemany("INSERT INTO daily_metrics VALUES (?,?,?,?)", [("2026-12-01","000001",10.5,100),("2026-12-02","000001",12.5,120),("2026-12-02","000002",20.5,200)]); c.commit(); c.close()', file]);
+  execFileSync(process.execPath, ['-e', `const Database=require('better-sqlite3'); const db=new Database(process.argv[1]); db.exec("CREATE TABLE daily_metrics (trade_date TEXT, symbol TEXT, close REAL, volume REAL)"); const insert=db.prepare("INSERT INTO daily_metrics VALUES (?,?,?,?)"); db.transaction(()=>[['2026-12-01','000001',10.5,100],['2026-12-02','000001',12.5,120],['2026-12-02','000002',20.5,200]].forEach(row=>insert.run(...row)))(); db.close();`, file]);
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto('/');
   await expect(page).toHaveTitle('AI Kanban');
